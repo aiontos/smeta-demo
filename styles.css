@@ -1,0 +1,696 @@
+/* Базовые стили */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --primary-color: #2563eb;
+  --primary-hover: #1d4ed8;
+  --secondary-color: #64748b;
+  --success-color: #10b981;
+  --danger-color: #ef4444;
+  --background: #f8fafc;
+  --surface: #ffffff;
+  --border: #e2e8f0;
+  --text-primary: #1e293b;
+  --text-secondary: #64748b;
+  --shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  --shadow-lg: 0 10px 25px rgba(0, 0, 0, 0.15);
+  --radius: 8px;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  background: var(--background);
+  color: var(--text-primary);
+  line-height: 1.6;
+  min-height: 100vh;
+}
+
+.container {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+/* Заголовок */
+.header {
+  text-align: center;
+  margin-bottom: 40px;
+  padding: 30px 20px;
+  background: var(--surface);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.header h1 {
+  font-size: 2rem;
+  color: var(--primary-color);
+  margin-bottom: 8px;
+}
+
+.subtitle {
+  color: var(--text-secondary);
+  font-size: 1rem;
+}
+
+/* Бейдж Telegram */
+.telegram-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 12px;
+  padding: 6px 12px;
+  background: linear-gradient(135deg, #0088cc, #229ed9);
+  color: white;
+  border-radius: 20px;
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+.telegram-badge-icon {
+  font-size: 1rem;
+}
+
+.telegram-badge-text {
+  font-size: 0.85rem;
+}
+
+/* Переключатель ниш */
+.niche-tabs {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 20px;
+  flex-wrap: wrap;
+}
+
+.niche-tab {
+  padding: 8px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-family: inherit;
+}
+
+.niche-tab:hover {
+  border-color: var(--primary-color);
+  color: var(--primary-color);
+}
+
+.niche-tab.active {
+  background: var(--primary-color);
+  color: white;
+  border-color: var(--primary-color);
+}
+
+/* Секции */
+.section {
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: 24px;
+  margin-bottom: 24px;
+  box-shadow: var(--shadow);
+}
+
+.section h2 {
+  font-size: 1.25rem;
+  margin-bottom: 16px;
+  color: var(--text-primary);
+}
+
+/* Сетка моделей */
+.models-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+}
+
+.model-card {
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.model-card:hover {
+  border-color: var(--primary-color);
+  transform: translateY(-2px);
+}
+
+.model-card.selected {
+  border-color: var(--primary-color);
+  background: #eff6ff;
+}
+
+.model-card h3 {
+  font-size: 1.1rem;
+  margin-bottom: 8px;
+}
+
+.model-card .price {
+  font-size: 1.2rem;
+  font-weight: bold;
+  color: var(--primary-color);
+  margin-bottom: 8px;
+}
+
+.model-card .description {
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+}
+
+.model-card .production {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  margin-top: 8px;
+}
+
+/* Опции утепления */
+.insulation-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+}
+
+.insulation-card {
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.insulation-card:hover {
+  border-color: var(--primary-color);
+}
+
+.insulation-card.selected {
+  border-color: var(--primary-color);
+  background: #eff6ff;
+}
+
+.insulation-card h3 {
+  font-size: 1rem;
+  margin-bottom: 4px;
+}
+
+.insulation-card .price {
+  font-weight: bold;
+  color: var(--primary-color);
+}
+
+.insulation-card .description {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  margin-top: 4px;
+}
+
+/* Дополнительные опции */
+.options-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+}
+
+.option-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.option-item:hover {
+  border-color: var(--primary-color);
+  background: #f8fafc;
+}
+
+.option-item input[type="checkbox"] {
+  margin-top: 4px;
+  width: 18px;
+  height: 18px;
+  cursor: pointer;
+}
+
+.option-content h3 {
+  font-size: 0.95rem;
+  margin-bottom: 4px;
+}
+
+.option-content .price {
+  font-weight: bold;
+  color: var(--primary-color);
+  font-size: 0.9rem;
+}
+
+.option-content .description {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  margin-top: 4px;
+}
+
+/* Таблица сметы */
+.estimate-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 16px;
+}
+
+.estimate-table th,
+.estimate-table td {
+  padding: 12px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+}
+
+.estimate-table th {
+  background: #f1f5f9;
+  font-weight: 600;
+}
+
+.total-row,
+.vat-row {
+  background: #f8fafc;
+}
+
+.grand-total-row {
+  background: #eff6ff;
+}
+
+.tax-note-row {
+  background: transparent;
+}
+
+.tax-note {
+  text-align: center;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  font-style: italic;
+  padding: 8px;
+}
+
+.grand-total {
+  font-size: 1.3rem;
+  font-weight: bold;
+  color: var(--primary-color);
+}
+
+.production-info {
+  padding: 12px;
+  background: #fef3c7;
+  border-radius: var(--radius);
+  border-left: 4px solid #f59e0b;
+}
+
+.production-info p {
+  margin: 0;
+  color: #92400e;
+}
+
+/* Форма заявки */
+.order-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.form-group label {
+  font-weight: 500;
+  font-size: 0.95rem;
+}
+
+.form-group input,
+.form-group textarea {
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font-size: 1rem;
+  font-family: inherit;
+  transition: border-color 0.2s;
+}
+
+.form-group input:focus,
+.form-group textarea:focus {
+  outline: none;
+  border-color: var(--primary-color);
+}
+
+.form-group textarea {
+  resize: vertical;
+  min-height: 60px;
+}
+
+/* Кнопки */
+.btn {
+  padding: 12px 24px;
+  border: none;
+  border-radius: var(--radius);
+  font-size: 1rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-family: inherit;
+}
+
+.btn-primary {
+  background: var(--primary-color);
+  color: white;
+}
+
+.btn-primary:hover {
+  background: var(--primary-hover);
+  transform: translateY(-1px);
+}
+
+.btn-secondary {
+  background: var(--secondary-color);
+  color: white;
+}
+
+.btn-secondary:hover {
+  background: #475569;
+}
+
+.btn-outline {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text-primary);
+}
+
+.btn-outline:hover {
+  background: #f1f5f9;
+  border-color: var(--text-secondary);
+}
+
+/* Предпросмотр КП */
+.proposal-preview {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 20px;
+}
+
+.proposal-preview.hidden {
+  display: none;
+}
+
+.proposal-content {
+  background: white;
+  border-radius: var(--radius);
+  max-width: 800px;
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 40px;
+  box-shadow: var(--shadow-lg);
+}
+
+.proposal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 30px;
+  padding-bottom: 20px;
+  border-bottom: 2px solid var(--border);
+}
+
+.proposal-logo h2 {
+  font-size: 1.8rem;
+  color: var(--primary-color);
+  margin-bottom: 4px;
+}
+
+.proposal-subtitle {
+  color: var(--text-secondary);
+  font-size: 1rem;
+}
+
+.proposal-meta {
+  text-align: right;
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+}
+
+.proposal-client {
+  background: #f8fafc;
+  padding: 16px;
+  border-radius: var(--radius);
+  margin-bottom: 24px;
+}
+
+.proposal-client p {
+  margin: 4px 0;
+}
+
+.proposal-estimate {
+  margin-bottom: 24px;
+}
+
+.proposal-estimate h3 {
+  margin-bottom: 16px;
+  font-size: 1.2rem;
+}
+
+.proposal-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 16px;
+}
+
+.proposal-table th,
+.proposal-table td {
+  padding: 10px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+}
+
+.proposal-table th {
+  background: #f1f5f9;
+  font-weight: 600;
+}
+
+.proposal-grand-total {
+  background: #eff6ff;
+  font-weight: bold;
+}
+
+.proposal-grand-total td {
+  font-size: 1.2rem;
+  color: var(--primary-color);
+}
+
+.proposal-footer {
+  margin-top: 30px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+}
+
+.proposal-footer p {
+  margin: 4px 0;
+}
+
+.proposal-production {
+  margin-top: 8px;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.proposal-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  margin-top: 30px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+}
+
+/* Сообщение об успехе */
+.success-message {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 20px;
+}
+
+.success-message.hidden {
+  display: none;
+}
+
+.success-content {
+  background: white;
+  border-radius: var(--radius);
+  max-width: 500px;
+  padding: 40px;
+  text-align: center;
+  box-shadow: var(--shadow-lg);
+}
+
+.success-content h3 {
+  color: var(--success-color);
+  margin-bottom: 16px;
+  font-size: 1.5rem;
+}
+
+.success-content p {
+  margin-bottom: 24px;
+  color: var(--text-secondary);
+}
+
+/* Скрытый класс */
+.hidden {
+  display: none !important;
+}
+
+/* Мобильная адаптация (360px+) */
+@media (max-width: 768px) {
+  .container {
+    padding: 12px;
+  }
+
+  .header {
+    padding: 20px 16px;
+    margin-bottom: 24px;
+  }
+
+  .header h1 {
+    font-size: 1.5rem;
+  }
+
+  .subtitle {
+    font-size: 0.9rem;
+  }
+
+  .niche-tabs {
+    gap: 6px;
+  }
+
+  .niche-tab {
+    padding: 6px 12px;
+    font-size: 0.85rem;
+  }
+
+  .section {
+    padding: 16px;
+    margin-bottom: 16px;
+  }
+
+  .section h2 {
+    font-size: 1.1rem;
+  }
+
+  .models-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .insulation-options {
+    grid-template-columns: 1fr;
+  }
+
+  .options-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .estimate-table th,
+  .estimate-table td {
+    padding: 8px 6px;
+    font-size: 0.9rem;
+  }
+
+  .grand-total {
+    font-size: 1.1rem;
+  }
+
+  .proposal-content {
+    padding: 20px;
+  }
+
+  .proposal-header {
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .proposal-meta {
+    text-align: left;
+  }
+
+  .proposal-actions {
+    flex-direction: column;
+  }
+
+  .btn {
+    width: 100%;
+  }
+}
+
+/* Правила для печати */
+@media print {
+  body {
+    background: white;
+  }
+
+  .container {
+    max-width: none;
+    padding: 0;
+  }
+
+  .header,
+  .calculator .section:not(.estimate-section),
+  .form-section,
+  .proposal-actions,
+  .success-message {
+    display: none !important;
+  }
+
+  .proposal-preview {
+    position: static;
+    background: white;
+    padding: 0;
+  }
+
+  .proposal-content {
+    box-shadow: none;
+    max-width: none;
+    max-height: none;
+    padding: 20px;
+  }
+
+  .proposal-table {
+    page-break-inside: avoid;
+  }
+
+  @page {
+    margin: 1cm;
+  }
+}

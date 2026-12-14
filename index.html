@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Смета-Конвейер — Калькулятор стоимости бани</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+</head>
+<body>
+  <div class="container">
+    <!-- Заголовок -->
+    <header class="header">
+      <h1 id="headerTitle">Смета-Конвейер</h1>
+      <p class="subtitle" id="headerSubtitle">Онлайн-калькулятор стоимости модульной бани</p>
+      <!-- Бейдж Telegram -->
+      <div id="telegramBadge" class="telegram-badge hidden">
+        <span class="telegram-badge-icon">✈️</span>
+        <span class="telegram-badge-text">Открыто в Telegram</span>
+      </div>
+      <!-- Переключатель ниш -->
+      <div class="niche-tabs" id="nicheTabs">
+        <button class="niche-tab active" data-niche="banya">Модульные бани</button>
+        <button class="niche-tab" data-niche="bytovka">Бытовки</button>
+        <button class="niche-tab" data-niche="kitchen">Кухни</button>
+      </div>
+    </header>
+
+    <!-- Калькулятор -->
+    <main class="calculator">
+      <!-- Выбор модели -->
+      <section class="section">
+        <h2>1. Выберите модель</h2>
+        <div class="models-grid" id="modelsGrid">
+          <!-- Модели будут добавлены через JS -->
+        </div>
+      </section>
+
+      <!-- Комплектация -->
+      <section class="section">
+        <h2>2. Комплектация</h2>
+        <div class="insulation-options" id="insulationOptions">
+          <!-- Опции утепления будут добавлены через JS -->
+        </div>
+      </section>
+
+      <!-- Дополнительные опции -->
+      <section class="section">
+        <h2>3. Дополнительные опции</h2>
+        <div class="options-grid" id="optionsGrid">
+          <!-- Чекбоксы опций будут добавлены через JS -->
+        </div>
+      </section>
+
+      <!-- Итоговая смета -->
+      <section class="section estimate-section">
+        <h2>Итоговая смета</h2>
+        <div class="estimate-block">
+          <table class="estimate-table">
+            <thead>
+              <tr>
+                <th>Позиция</th>
+                <th>Цена</th>
+              </tr>
+            </thead>
+            <tbody id="estimateBody">
+              <!-- Строки сметы будут добавлены через JS -->
+            </tbody>
+            <tfoot>
+              <tr class="grand-total-row">
+                <td><strong>Итоговая стоимость:</strong></td>
+                <td id="grandTotal" class="grand-total">0 ₽</td>
+              </tr>
+              <tr class="tax-note-row">
+                <td colspan="2" id="taxNote" class="tax-note">Без НДС (возможна работа с НДС по запросу)</td>
+              </tr>
+            </tfoot>
+          </table>
+
+          <div class="production-info">
+            <p>Ориентировочный срок изготовления: <strong id="productionDays">—</strong></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Форма заявки -->
+      <section class="section form-section">
+        <h2>4. Оформить коммерческое предложение</h2>
+        <form id="orderForm" class="order-form">
+          <div class="form-group">
+            <label for="clientName">Ваше имя *</label>
+            <input type="text" id="clientName" name="clientName" required placeholder="Иван Иванов">
+          </div>
+          <div class="form-group">
+            <label for="clientContact">Телефон или Telegram *</label>
+            <input type="text" id="clientContact" name="clientContact" required placeholder="+7 (999) 123-45-67">
+          </div>
+          <div class="form-group">
+            <label for="clientComment">Комментарий (необязательно)</label>
+            <textarea id="clientComment" name="clientComment" rows="2" placeholder="Дополнительные пожелания..."></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary">
+            Сформировать PDF-КП и отправить заявку
+          </button>
+        </form>
+      </section>
+    </main>
+
+    <!-- Предпросмотр КП (скрыт по умолчанию) -->
+    <div id="proposalPreview" class="proposal-preview hidden">
+      <div class="proposal-content">
+        <div class="proposal-header">
+          <div class="proposal-logo">
+            <h2 id="proposalCompanyName">Смета-Конвейер</h2>
+            <p class="proposal-subtitle">Коммерческое предложение</p>
+          </div>
+          <div class="proposal-meta">
+            <p>№ КП: <span id="proposalNumber">-</span></p>
+            <p>Дата: <span id="proposalDate">-</span></p>
+            <p>Срок действия: <span id="proposalValidity">-</span></p>
+          </div>
+        </div>
+
+        <div class="proposal-client">
+          <p><strong>Заказчик:</strong> <span id="proposalClientName">-</span></p>
+          <p><strong>Контакт:</strong> <span id="proposalClientContact">-</span></p>
+          <p id="proposalCommentRow" class="hidden"><strong>Комментарий:</strong> <span id="proposalClientComment">-</span></p>
+        </div>
+
+        <div class="proposal-estimate">
+          <h3>Расчёт стоимости</h3>
+          <table class="proposal-table">
+            <thead>
+              <tr>
+                <th>№</th>
+                <th>Наименование</th>
+                <th>Цена, ₽</th>
+              </tr>
+            </thead>
+            <tbody id="proposalEstimateBody">
+              <!-- Строки сметы -->
+            </tbody>
+            <tfoot>
+              <tr class="proposal-grand-total">
+                <td colspan="2"><strong>Итоговая стоимость:</strong></td>
+                <td id="proposalGrandTotal">0 ₽</td>
+              </tr>
+              <tr>
+                <td colspan="3" id="proposalTaxNote" class="tax-note">Без НДС (возможна работа с НДС по запросу)</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+
+        <div class="proposal-footer">
+          <p class="proposal-terms">Условия оплаты: <span id="proposalPaymentTerms">-</span></p>
+          <p class="proposal-production">Ориентировочный срок изготовления: <span id="proposalProductionDays">—</span></p>
+          <p class="proposal-company-info">
+            <span id="proposalCompanyAddress">-</span> | Тел: <span id="proposalCompanyPhone">-</span>
+          </p>
+        </div>
+
+        <div class="proposal-actions">
+          <button id="printBtn" class="btn btn-secondary">Скачать / распечатать PDF</button>
+          <button id="copyTelegramBtn" class="btn btn-outline">Копировать текст заявки для Telegram</button>
+          <button id="closePreviewBtn" class="btn btn-outline">Вернуться к калькулятору</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Сообщение об успехе -->
+    <div id="successMessage" class="success-message hidden">
+      <div class="success-content">
+        <h3>Заявка отправлена!</h3>
+        <p id="successText">Ваше коммерческое предложение сформировано.</p>
+        <button id="closeSuccessBtn" class="btn btn-outline">Закрыть</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="utils.js"></script>
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
