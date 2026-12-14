@@ -6,7 +6,9 @@ const state = {
   selectedInsulation: null,
   selectedOptions: new Set(),
   estimate: [],
-  companyName: null // Название компании из URL или дефолтное
+  companyName: null, // Название компании из URL или дефолтное
+  isTelegram: false, // Открыто ли приложение внутри Telegram Mini App
+  lastProposal: null  // Данные последнего сформированного КП для отправки в бот
 };
 
 // Безопасное экранирование для предотвращения XSS
@@ -214,11 +216,23 @@ function updateEstimate() {
 function showProposalPreview(clientData, proposalNumber) {
   const estimate = calculateEstimate();
   const now = new Date();
+  const finalProposalNumber = proposalNumber || generateProposalNumber();
+
+  // Запоминаем данные КП для отправки в Telegram-бот
+  state.lastProposal = {
+    proposalNumber: finalProposalNumber,
+    clientData: {
+      name: clientData.name,
+      contact: clientData.contact,
+      comment: clientData.comment || ''
+    },
+    estimate: estimate
+  };
   const validityDate = new Date(now.getTime() + CONFIG.document.validityDays * 24 * 60 * 60 * 1000);
 
   // Заполнение данных КП
   document.getElementById('proposalCompanyName').textContent = state.companyName || CONFIG.company.defaultName;
-  document.getElementById('proposalNumber').textContent = proposalNumber || generateProposalNumber();
+  document.getElementById('proposalNumber').textContent = finalProposalNumber;
   document.getElementById('proposalDate').textContent = formatDate(now);
   document.getElementById('proposalValidity').textContent = formatDate(validityDate);
   document.getElementById('proposalClientName').textContent = escapeHtml(clientData.name);
@@ -549,25 +563,125 @@ async function loadPriceFromApi() {
   }
 }
 
+// Длина строки в байтах UTF-8 (лимит Telegram sendData — 4096 байт)
+function utf8ByteLength(value) {
+  return new TextEncoder().encode(String(value)).length;
+}
+
+// Обрезка строки до указанного числа байт без разрыва символов UTF-8
+function truncateToUtf8Bytes(value, maxBytes) {
+  const text = String(value);
+  if (maxBytes <= 0) return '';
+  if (utf8ByteLength(text) <= maxBytes) return text;
+
+  let low = 0;
+  let high = text.length;
+  while (low < high) {
+    const mid = Math.ceil((low + high) / 2);
+    if (utf8ByteLength(text.slice(0, mid)) <= maxBytes) {
+      low = mid;
+    } else {
+      high = mid - 1;
+    }
+  }
+  return text.slice(0, low);
+}
+
+// Компактный JSON сметы для Telegram-бота (гарантированно < 4096 байт)
+function buildCompactSmetaPayload(proposal) {
+  const estimate = proposal.estimate;
+  const payload = {
+    proposalNumber: String(proposal.proposalNumber || ''),
+    niche: String(CONFIG.currentNiche || ''),
+    company: String(state.companyName || CONFIG.company.defaultName || ''),
+    name: String(proposal.clientData.name || ''),
+    contact: String(proposal.clientData.contact || ''),
+    summary: estimate.items
+      .map(item => `${item.name}: ${formatPrice(item.price)}`)
+      .join('; '),
+    amount: Number(estimate.totalWithTax) || 0,
+    days: Number(estimate.productionDays) || 0,
+    comment: String(proposal.clientData.comment || '')
+  };
+
+  // Если смета не помещается в лимит — аккуратно сокращаем самые длинные
+  // текстовые поля (суммы и сроки не трогаем).
+  let json = JSON.stringify(payload);
+  if (utf8ByteLength(json) >= 4096) {
+    const trimmable = ['comment', 'summary', 'company', 'name', 'contact', 'proposalNumber', 'niche'];
+    while (utf8ByteLength(json) >= 4096) {
+      let longest = trimmable[0];
+      for (const key of trimmable) {
+        if (utf8ByteLength(payload[key]) > utf8ByteLength(payload[longest])) {
+          longest = key;
+        }
+      }
+      if (!payload[longest]) break;
+      payload[longest] = truncateToUtf8Bytes(
+        payload[longest],
+        Math.floor(utf8ByteLength(payload[longest]) / 2)
+      );
+      json = JSON.stringify(payload);
+    }
+  }
+
+  return payload;
+}
+
+// Отправка точной сметы обратно в Telegram-бот через sendData
+function sendSmetaToBot() {
+  const tg = window.Telegram && window.Telegram.WebApp;
+
+  if (!state.isTelegram || !tg || typeof tg.sendData !== 'function') {
+    alert('Передать смету в бот можно только при открытии калькулятора из Telegram.');
+    return;
+  }
+
+  if (!state.lastProposal) {
+    alert('Сначала сформируйте коммерческое предложение.');
+    return;
+  }
+
+  const payload = buildCompactSmetaPayload(state.lastProposal);
+  const json = JSON.stringify(payload);
+
+  if (utf8ByteLength(json) >= 4096) {
+    alert('Смета слишком большая для отправки в бот. Скачайте PDF или скопируйте текст вручную.');
+    return;
+  }
+
+  try {
+    tg.sendData(json);
+  } catch (error) {
+    console.error('Ошибка отправки сметы в Telegram:', error);
+    alert('Не удалось передать смету в бот. Откройте калькулятор из Telegram и попробуйте снова.');
+  }
+}
+
 // Инициализация Telegram Mini App
 function initTelegram() {
   if (typeof window.Telegram !== 'undefined' && window.Telegram.WebApp) {
     const tg = window.Telegram.WebApp;
-    
-    // Проверяем, открыто ли в Telegram
-    const isInTelegram = tg.initData && tg.initData !== '' || 
-                        (tg.platform && tg.platform !== 'unknown');
-    
+
+    // Считаем, что приложение открыто в Telegram, если WebView сообщает платформу
+    const isInTelegram = !!(tg.platform && tg.platform !== 'unknown');
+
     if (isInTelegram) {
       tg.ready();
       tg.expand();
-      
+
       // Показываем бейдж
       const badge = document.getElementById('telegramBadge');
       if (badge) {
         badge.classList.remove('hidden');
       }
-      
+
+      // Показываем кнопку отправки сметы в бот
+      const sendToBotBtn = document.getElementById('sendToBotBtn');
+      if (sendToBotBtn) {
+        sendToBotBtn.classList.remove('hidden');
+      }
+
       state.isTelegram = true;
       console.log('Telegram Mini App инициализирован');
     }
@@ -619,6 +733,12 @@ document.addEventListener('DOMContentLoaded', () => {
     const telegramText = generateTelegramText(clientData, estimate, proposalNumber);
     copyToClipboard(telegramText);
   });
+
+  // Кнопка передачи сметы в Telegram-бот
+  const sendToBotBtn = document.getElementById('sendToBotBtn');
+  if (sendToBotBtn) {
+    sendToBotBtn.addEventListener('click', sendSmetaToBot);
+  }
 
   // Кнопка закрытия предпросмотра
   document.getElementById('closePreviewBtn').addEventListener('click', () => {
